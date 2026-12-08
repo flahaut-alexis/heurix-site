@@ -4,6 +4,8 @@ import {
   entreesNonClassees,
   fragmentsSuivis,
   reglesDisallow,
+  telechargementsCharges,
+  telechargementsNonCharges,
 } from "./surface-publiee.js";
 
 /**
@@ -86,11 +88,29 @@ describe("surface publiee hors site", () => {
     const legitimes = new Set([
       ...entreesInternesPresentes().map((e) => "/" + e),
       ...fragmentsSuivis().map((p) => "/" + p),
+      ...telechargementsNonCharges().map((p) => "/" + p),
     ]);
     const perimees = reglesDisallow().filter((r) => !legitimes.has(r));
     expect(
       perimees,
-      "regle(s) sans cible : la cible a disparu, ou un fragment est devenu une vraie page",
+      "regle(s) sans cible : la cible a disparu, un fragment est devenu une vraie page, " +
+        "ou une page charge desormais ce telechargement (le refuser casserait son rendu)",
+    ).toEqual([]);
+  });
+
+  /**
+   * LES TELECHARGEMENTS QU'AUCUNE PAGE NE CHARGE SONT REFUSES (8 decembre
+   * 2026). Critere et raison dans `telechargementsNonCharges()`. Le sens
+   * inverse -- une page qui se met a charger un fichier refuse -- est tenu par
+   * l'assertion « aucune regle n'est perimee » ci-dessous : la regle y perd sa
+   * legitimite et rougit.
+   */
+  it("chaque telechargement qu'aucune page ne charge est refuse dans robots.txt", () => {
+    const refuses = new Set(reglesDisallow());
+    const oublies = telechargementsNonCharges().filter((p) => !refuses.has("/" + p));
+    expect(
+      oublies,
+      "offert en telechargement, charge par aucune page : Google l'explore pour rien",
     ).toEqual([]);
   });
 
@@ -99,8 +119,13 @@ describe("surface publiee hors site", () => {
    * que ce soit, les assertions ci-dessus passeraient en ne verifiant rien.
    * Un test vert sur un ensemble vide ne prouve rien.
    */
-  it("la derivation reconnait les deux familles, sinon elle ne verifie rien", () => {
+  it("la derivation reconnait les trois familles, sinon elle ne verifie rien", () => {
     expect(entreesInternesPresentes().length, "aucune entree interne reconnue").toBeGreaterThan(0);
     expect(fragmentsSuivis().length, "aucun fragment reconnu").toBeGreaterThan(0);
+    // Les deux cotes de la troisieme famille : si `charge()` cessait de
+    // reconnaitre un <script src>, tout downloads/ basculerait en « non
+    // charge », et c'est le premier controle qui doit le dire.
+    expect(telechargementsNonCharges().length, "aucun telechargement non charge reconnu").toBeGreaterThan(0);
+    expect(telechargementsCharges().length, "aucun telechargement charge reconnu").toBeGreaterThan(0);
   });
 });

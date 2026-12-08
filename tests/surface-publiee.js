@@ -129,6 +129,61 @@ export function fragmentsSuivis() {
     .filter((p) => !/<html\b/i.test(readFileSync(join(RACINE, p), "utf8")));
 }
 
+/**
+ * LES TELECHARGEMENTS QU'AUCUNE PAGE NE CHARGE (8 decembre 2026).
+ *
+ * Search Console au 8 decembre : deux des douze URL « Explorees, actuellement
+ * non indexees » sont des fichiers de `downloads/` --
+ * `heurix-browse-widget.js?v=1790173207` et `heurix-tracker.js?v=1788459301`.
+ * Google depense de l'exploration sur des fichiers que le site offre au
+ * telechargement, et chaque `?v=` de `bust-cache.sh` lui en donne une adresse
+ * neuve.
+ *
+ * LE CRITERE N'EST PAS « C'EST UN FICHIER A TELECHARGER », c'est « AUCUNE PAGE
+ * SERVIE NE LE CHARGE ». La difference est le cas qui a decide du critere :
+ * `heurix-browse-widget.js` est offert en telechargement ET charge par
+ * `<script src>` sur `demo/categorie.html` et `en/demo/categorie.html`.
+ * Le refuser priverait le rendu de Google d'un script dont une page depend.
+ * Un fichier charge reste donc explorable, meme s'il est aussi telecharge.
+ *
+ * « Charger » se lit large, et c'est voulu : un `src="…downloads/<nom>"` dans
+ * une page du site, OU une simple mention `downloads/<nom>` dans un .js ou un
+ * .css du site -- un `fetch` ou une injection dynamique n'ecrit pas `src=`.
+ * Le faux positif coute une regle absente ; le faux negatif couperait le rendu
+ * d'une page, sans que rien le signale.
+ *
+ * Les fragments sortent de cette famille : ils ont deja la leur.
+ */
+export function telechargementsNonCharges() {
+  const suivis = fichiersSuivis();
+  const fragments = new Set(fragmentsSuivis());
+  const internes = (p) => INTERNES.includes(entreeDePremierNiveau(p));
+  const sources = suivis
+    .filter((p) => !internes(p) && !p.startsWith("downloads/"))
+    .filter((p) => /\.(html|js|css)$/.test(p))
+    .filter((p) => existsSync(join(RACINE, p)))
+    .map((p) => ({ p, s: readFileSync(join(RACINE, p), "utf8") }));
+  const echapper = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const charge = (f) => {
+    const nom = echapper(f);
+    const src = new RegExp(`\\bsrc=["'][^"']*${nom}(?:[?#][^"']*)?["']`);
+    return sources.some(({ p, s }) => (p.endsWith(".html") ? src.test(s) : s.includes(f)));
+  };
+  return suivis
+    .filter((p) => p.startsWith("downloads/") && !fragments.has(p))
+    .filter((p) => !charge(p))
+    .sort();
+}
+
+/** Le controle positif de la famille : ceux de `downloads/` qu'une page charge. */
+export function telechargementsCharges() {
+  const non = new Set(telechargementsNonCharges());
+  const fragments = new Set(fragmentsSuivis());
+  return fichiersSuivis()
+    .filter((p) => p.startsWith("downloads/") && !fragments.has(p) && !non.has(p))
+    .sort();
+}
+
 /** Les chemins refuses dans robots.txt, dans l'ordre du fichier. */
 export function reglesDisallow() {
   return readFileSync(join(RACINE, "robots.txt"), "utf8")

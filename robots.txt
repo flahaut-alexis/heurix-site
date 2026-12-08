@@ -25,6 +25,26 @@ Allow: /
 # d'adresse canonique a declarer. Meme identite, deux consequences.
 Disallow: /downloads/heurix-conversion-snippet.html
 
+# CE QUE LE SITE OFFRE AU TELECHARGEMENT ET QU'AUCUNE PAGE NE CHARGE.
+#
+# Search Console au 8 decembre 2026 : heurix-tracker.js?v=1788459301 figure
+# parmi les URL « Explorees, actuellement non indexees ». Google depense de
+# l'exploration sur un fichier qu'on telecharge, et chaque increment de
+# scripts/bust-cache.sh lui en donne une adresse neuve. Une regle sans ?v=
+# couvre toutes les versions, passees et a venir.
+#
+# heurix-browse-widget.js et heurix-search.js N'Y SONT PAS, et c'est voulu :
+# les pages de demo les chargent par <script src>. Les refuser priverait le
+# rendu de Google d'un script dont une page depend.
+#
+# LA LISTE EST DERIVEE par tests/surface-publiee-robots.test.js
+# (telechargementsNonCharges) : un fichier de downloads/ qu'aucune page ne
+# charge doit etre ici, et une regle sur un fichier qu'une page se met a
+# charger rougit comme perimee.
+Disallow: /downloads/heurix-conversion-events.tpl
+Disallow: /downloads/heurix-mcp-server.zip
+Disallow: /downloads/heurix-tracker.js
+
 # CE QUI N'EST PAS DU SITE, ET QUE PAGES SERT QUAND MEME.
 #
 # `upload-pages-artifact` recoit `path: '.'` : la racine entiere du depot est
