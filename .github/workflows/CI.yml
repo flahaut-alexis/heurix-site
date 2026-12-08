@@ -346,7 +346,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploiement.outputs.page_url }}
+      url: ${{ steps.deploiement-1.outputs.page_url || steps.deploiement-2.outputs.page_url || steps.deploiement.outputs.page_url }}
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -378,5 +378,56 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .
+      # DEPLOY-PAGES EST TENTE TROIS FOIS, PARCE QU'IL A ECHOUE QUATRE FOIS SUR
+      # UN ARTEFACT PRESENT (8 decembre 2026, run 48121694863, commit 5843246d).
+      #
+      # L'upload finalise l'artefact ; moins d'une seconde apres, deploy-pages
+      # liste les artefacts du run et en trouve 0 : « No artifacts named
+      # "github-pages" were found ». L'API REST, elle, montrait l'artefact.
+      # Le 16 novembre, memes SHA d'actions (deploy-pages 368f8252,
+      # upload-pages-artifact fc324d35), meme ecart de 0,4 s, « Found 1 ».
+      # Rien n'a change de notre cote : c'est la liste de GitHub qui tarde.
+      # CAUSE DEDUITE, PAS OBSERVEE chez GitHub.
+      #
+      # POURQUOI REESSAYER deploy-pages ET NE PAS ATTENDRE L'ARTEFACT : il
+      # liste par le service twirp des artefacts (ListArtifacts, jeton du
+      # runner), pas par l'API REST. Une attente qui interrogerait l'API REST
+      # verrait l'artefact et laisserait deploy-pages echouer quand meme. Le
+      # seul instrument qui dit si deploy-pages le voit, c'est deploy-pages.
+      #
+      # L'attente passe par github-script et non par `run: sleep` :
+      # tests/ci-mise-en-ligne.test.js interdit tout `run:` dans ce job.
+      #
+      # CE QUE CA NE COUVRE PAS :
+      #   - un retard de plus de 80 s (20 + 60) : le job rougit, comme avant ;
+      #   - « RELANCER LES JOBS ECHOUES » sur un run deja passe ajoute un
+      #     SECOND artefact github-pages au run, et deploy-pages refuse alors
+      #     (« Multiple artifacts ... count is 2 ») a chaque tentative.
+      #     Supprimer d'abord l'artefact du run (gh api -X DELETE
+      #     repos/<depot>/actions/artifacts/<id>), puis relancer. Mesure le
+      #     8 decembre a la deuxieme relance ;
+      #   - une tentative qui echouerait APRES avoir cree le deploiement :
+      #     la suivante en cree un autre. Pas observe ; l'echec mesure a lieu
+      #     avant la creation.
+      - id: deploiement-1
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Attendre 20 s avant la deuxieme tentative
+        if: steps.deploiement-1.outcome == 'failure'
+        uses: actions/github-script@v9
+        with:
+          script: await new Promise((r) => setTimeout(r, 20000));
+      - id: deploiement-2
+        if: steps.deploiement-1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Attendre 60 s avant la derniere tentative
+        if: steps.deploiement-2.outcome == 'failure'
+        uses: actions/github-script@v9
+        with:
+          script: await new Promise((r) => setTimeout(r, 60000));
+      # La derniere tentative n'a PAS continue-on-error : c'est elle qui fait
+      # rougir le job si les trois echouent.
       - id: deploiement
+        if: steps.deploiement-2.outcome == 'failure'
         uses: actions/deploy-pages@v5

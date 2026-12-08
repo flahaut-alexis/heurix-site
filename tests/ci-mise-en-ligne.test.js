@@ -59,4 +59,22 @@ describe("CI.yml — la mise en ligne attend toute la CI", () => {
   it("n'a aucun `run:` : le crochet pre-push ne doit rien en rejouer", () => {
     expect(deploiement).not.toMatch(/^ {6,}(- )?run:/m);
   });
+
+  // 8 decembre 2026 : deploy-pages a trouve 0 artefact quatre fois, moins
+  // d'une seconde apres un upload reussi. Voir le commentaire dans CI.yml.
+  it("retente deploy-pages, et seule la derniere tentative peut faire rougir le job", () => {
+    const etapes = deploiement.split(/^ {6}- /m).slice(1);
+    const publies = etapes.filter((e) => /uses: actions\/deploy-pages@/.test(e));
+    expect(publies.length, "trois tentatives de deploy-pages attendues").toBe(3);
+    const avant = publies.slice(0, -1);
+    const derniere = publies[publies.length - 1];
+    expect(avant.every((e) => /^ {8}continue-on-error: true\s*$/m.test(e))).toBe(true);
+    expect(derniere).not.toMatch(/continue-on-error/);
+    // Chaque tentative suivante ne part que sur l'echec de la precedente :
+    // sans cette condition, un premier deploiement reussi serait refait.
+    for (let i = 1; i < publies.length; i++) {
+      const precedente = /^id: (\S+)/m.exec(publies[i - 1])[1];
+      expect(publies[i]).toContain(`if: steps.${precedente}.outcome == 'failure'`);
+    }
+  });
 });
