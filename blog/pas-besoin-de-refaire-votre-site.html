@@ -186,8 +186,8 @@
       <div class="table-scroll"><table class="docs-params">
         <tr><th>Boutique</th><th>Ce qui s’ajoute, et où</th><th>Ce qui remplit votre catalogue</th></tr>
         <tr><td>PrestaShop</td><td>un module, depuis votre back-office</td><td>rien : il arrive par un import séparé</td></tr>
-        <tr><td>WooCommerce</td><td>une extension, depuis votre back-office</td><td>l’extension, par paquets de cent produits</td></tr>
-        <tr><td>Shopify</td><td>une application, puis un bloc que vous placez dans votre thème</td><td>l’application, toute seule</td></tr>
+        <tr><td><a href="../woocommerce.html">WooCommerce</a></td><td>une extension, depuis votre back-office</td><td>l’extension, par paquets de cent produits</td></tr>
+        <tr><td><a href="../shopify.html">Shopify</a></td><td>une application, puis un bloc que vous placez dans votre thème</td><td>l’application, toute seule</td></tr>
       </table></div>
       <p>Côté PrestaShop, la boutique demande au moteur une liste d’identifiants et reconstruit elle-même ses filtres, sa pagination et ses tris : rien de ce que le visiteur voit n’est produit par nous. Côté WooCommerce, la requête finale envoyée à votre base est identique au caractère près à celle d’avant, mesuré sur la même page et la même adresse ; seul l’ordre des produits change.</p>
 
@@ -204,7 +204,7 @@
 
       <h2>Ce que le code ne fait pas à votre place</h2>
       <p>C’est l’endroit où les trois ne se ressemblent pas, et le dire ici évite une mauvaise surprise.</p>
-      <p>Sur Shopify, l’application va chercher votre catalogue elle-même, sans geste de votre part. Sur WooCommerce, le plugin l’envoie depuis votre site, par paquets de cent produits, et vous suivez l’avancement depuis son écran de réglages — les bornes mesurées de ce module sont dans <a href="module-woocommerce-publie-bornes-mesurees.html">l’article qui les publie</a>.</p>
+      <p>Sur Shopify, <a href="../shopify.html">l’application</a> va chercher votre catalogue elle-même, sans geste de votre part. Sur WooCommerce, le plugin l’envoie depuis votre site, par paquets de cent produits, et vous suivez l’avancement depuis son écran de réglages — les bornes mesurées de ce module sont dans <a href="module-woocommerce-publie-bornes-mesurees.html">l’article qui les publie</a>.</p>
       <p><strong>Sur PrestaShop, le module n’envoie rien.</strong> Relu le 21 octobre : il ne construit que deux adresses, et les deux sont des lectures. Il n’existe aucun chemin d’écriture vers le catalogue. Ce n’est pas une panne, c’est une absence assumée et écrite dans le module. Votre catalogue arrive donc par ailleurs, par un fichier ou depuis votre espace client, et <a href="guide-mise-en-route.html">le guide de mise en route</a> décrit les deux chemins. Ce que la recherche d’origine de PrestaShop fait et ne fait pas est <a href="recherche-native-prestashop-mesuree.html">mesuré à part</a>.</p>
 
       <h2>Et si vous ne voulez pas de connecteur du tout</h2>
