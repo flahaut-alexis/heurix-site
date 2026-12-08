@@ -386,8 +386,17 @@ jobs:
       # "github-pages" were found ». L'API REST, elle, montrait l'artefact.
       # Le 16 novembre, memes SHA d'actions (deploy-pages 368f8252,
       # upload-pages-artifact fc324d35), meme ecart de 0,4 s, « Found 1 ».
-      # Rien n'a change de notre cote : c'est la liste de GitHub qui tarde.
-      # CAUSE DEDUITE, PAS OBSERVEE chez GitHub.
+      # Rien n'a change de notre cote.
+      #
+      # LA CAUSE N'EST PAS CONNUE, ET CE REESSAI N'EST PAS PROUVE. Ce
+      # commentaire disait d'abord « c'est la liste de GitHub qui tarde ». Le
+      # meme soir, le run neuf de 2c5b279c (48143393149, 19:35) a trouve son
+      # artefact du premier coup, entre deux echecs du run 48121694863, qui
+      # a rendu 0 de 17:45 a 20:17, quatre tentatives sur cinq (la deuxieme
+      # a trouve DEUX artefacts, voir plus bas). La panne suivait CE
+      # run, pas l'heure. Si elle tient a un run, attendre 80 s dans le meme
+      # run peut ne rien changer. Le reessai ne coute rien et couvre le cas
+      # d'un retard bref ; il n'a pas encore ete vu en action.
       #
       # POURQUOI REESSAYER deploy-pages ET NE PAS ATTENDRE L'ARTEFACT : il
       # liste par le service twirp des artefacts (ListArtifacts, jeton du
