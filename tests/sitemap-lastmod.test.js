@@ -115,12 +115,33 @@ describe("sitemap — chaque URL porte une date, et la date est celle du commit"
     // La date d'AUTEUR (%as) et non de committer (%cs) : un rebase reecrit
     // la seconde et perimerait les 140 dates d'un coup, pour une raison qui
     // n'a rien a voir avec les pages.
+    //
+    // UN SEUL PARCOURS DE L'HISTORIQUE (11 decembre 2026). L'appel par fichier,
+    // `git log -1 --format=%as -- <f>`, coutait ~150 processus et 3,1 s : il a
+    // expire trois fois le 11 decembre sous le plafond de 5 s de vitest. Ici,
+    // le premier commit qui nomme un chemin dans le parcours est son dernier.
+    // Ni l'ancien appel ni celui-ci n'utilisent --follow. Sans pathspec, git
+    // ne simplifie pas l'historique par fichier et ne liste pas les fichiers
+    // des fusions : les deux formes peuvent donc diverger sur une fusion qui
+    // modifie elle-meme une page. Mesure du 11 decembre : 153 chemins, 0 ecart.
+    // `quotePath=false` : sinon un chemin accentue sortirait entre guillemets.
+    const derniere = new Map();
+    let date = null;
+    const journal = execFileSync(
+      "git",
+      ["--no-optional-locks", "-c", "core.quotePath=false", "log", "--format=%x00%as", "--name-only"],
+      { cwd: RACINE, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }
+    );
+    for (const l of journal.split("\n")) {
+      if (l.startsWith("\0")) date = l.slice(1);
+      else if (l && !derniere.has(l)) derniere.set(l, date);
+    }
     const ecarts = [];
     let compares = 0;
     for (const e of entrees) {
       const f = chemin(e.loc);
       if (sales.has(f)) continue; // le commit en cours n'existe pas encore
-      const attendu = git("log", "-1", "--format=%as", "--", f);
+      const attendu = derniere.get(f);
       if (!attendu) {
         ecarts.push(`${f} : aucun commit ne porte ce fichier`);
         continue;
