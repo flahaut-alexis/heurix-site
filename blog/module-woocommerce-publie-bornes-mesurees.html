@@ -44,6 +44,7 @@
   "headline": "Pourquoi la recherche WooCommerce ne trouve pas vos références produit (SKU)",
   "description": "Un UGS exact : 0 résultat. « M8-30 » : 1 produit sur les 5 concernés. Une faute de frappe : 0. Mesuré sur une boutique WooCommerce, avec ce qui le corrige.",
   "datePublished": "2026-09-28T12:00:00+02:00",
+  "dateModified": "2026-12-11T20:00:00+01:00",
   "inLanguage": "fr",
   "mainEntityOfPage": "https://heurix.fr/blog/module-woocommerce-publie-bornes-mesurees.html",
   "author": {
@@ -221,7 +222,7 @@
       <p>Ces trois requêtes sont trois requêtes que nous avons choisies, sur un catalogue que nous avons généré. Ce sont des cas, pas un taux.</p>
 
       <h2>Installer le module</h2>
-      <p>Le module remplace les résultats de la recherche produit de WooCommerce par ceux du moteur Heurix. Il ne touche ni vos gabarits, ni vos filtres à facettes, ni vos fiches : ce qui change, c'est quels produits sortent, et dans quel ordre.</p>
+      <p>Le module remplace les résultats de la recherche produit de WooCommerce par ceux du moteur Heurix. Il ne touche ni vos gabarits, ni vos filtres à facettes, ni vos fiches : ce qui change, c'est d'abord quels produits sortent, et dans quel ordre. Une limite quand un filtre est actif : il exclut bien les produits hors filtre, mais le compteur de résultats et le nombre de pages sont ceux de Heurix. Une page filtrée peut donc afficher moins de produits que son en-tête n'en annonce.</p>
       <p><strong>L'installation.</strong> Dans l'administration WordPress, Extensions &gt; Ajouter, cherchez « Heurix Search » : <em>Installer</em>, puis <em>Activer</em>. La fiche publique est <a href="https://fr.wordpress.org/plugins/heurix-search-for-woocommerce/" target="_blank" rel="noopener">wordpress.org/plugins/heurix-search-for-woocommerce</a>, en version 0.2.1. Le module est gratuit et aucune de ses fonctions n'est réservée à une formule payante : ce qui se paie est le service, et <a href="../pricing.html">les tarifs</a> le disent.</p>
       <p><strong>Ce qu'il faut.</strong> Deux choses, sur l'écran WooCommerce &gt; Heurix Search : une clé d'API et le nom de votre catalogue. Vous testez la connexion, vous lancez une indexation complète, vous cherchez. Ensuite, chaque fiche que vous enregistrez se resynchronise seule. <a href="../woocommerce.html">La page WooCommerce</a> détaille le reste.</p>
       <p><strong>Ce qu'il ne fait pas, en 0.2.1.</strong> Il n'indexe pas les variations séparément : c'est le produit parent qui entre dans l'index, pas chaque couleur ni chaque taille. Si votre catalogue discrimine par variation, la recherche ne descendra pas à ce niveau.</p>
@@ -230,6 +231,7 @@
       <h2>Les mesures</h2>
       <p>Les versions supportées par ce module ont été mesurées, pas déclarées. Sous WooCommerce 6.0 et plus ancien, la deuxième page de résultats revient vide — nous le savons parce que nous l'avons joué, quinze versions une par une. Le protocole est public : <a href="https://github.com/flahaut-alexis/heurix-site/tree/main/docs/mesures/woocommerce-bornes-2026-09" target="_blank" rel="noopener">docs/mesures/woocommerce-bornes-2026-09</a>.</p>
       <p>Un chiffre de cette boutique n'est pas publié, et il est spectaculaire : « ecrou » y rend 20 fiches, « écrou » en rend 0. C'est le greffon SQLite du banc, pas WooCommerce — une base MySQL ne se comporterait pas ainsi. Tout ce qui est chiffré plus haut, en revanche, ne dépend ni de la base ni du catalogue.</p>
+      <p><em>Corrigé le 11 décembre 2026. La section « Installer le module » présentait les produits qui sortent, et leur ordre, comme la seule chose qui change avec le module. Ce n'avait pas été mesuré, et c'était faux. Mesuré le 11 décembre 2026 sur une boutique de banc de 47 produits, avec un filtre de prix : le filtre exclut bien les produits hors filtre, mais la page annonce 47 résultats et en affiche 27, et sa page 2 annonce « Showing 17–32 of 47 results » au-dessus de quatre produits. Sans le module, l'annonce, l'affichage et la pagination restent d'accord. La section dit maintenant cette limite, pour tout filtre, bien que seul le filtre de prix ait été mesuré.</em></p>
     </div>
 
     <div class="post-footer-cta">

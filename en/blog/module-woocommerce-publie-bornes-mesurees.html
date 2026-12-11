@@ -43,6 +43,7 @@
   "headline": "Why WooCommerce search doesn't find your product SKUs",
   "description": "An exact SKU: 0 results. “M8-30”: 1 product out of the 5 that match. A typo: 0. Measured on a WooCommerce shop, with what fixes it.",
   "datePublished": "2026-09-28T12:00:00+02:00",
+  "dateModified": "2026-12-11T20:00:00+01:00",
   "inLanguage": "en",
   "mainEntityOfPage": "https://heurix.fr/en/blog/module-woocommerce-publie-bornes-mesurees.html",
   "author": {
@@ -220,7 +221,7 @@
       <p>These three queries are three queries we chose, on a catalog we generated. They are cases, not a rate.</p>
 
       <h2>Installing the plugin</h2>
-      <p>The plugin replaces WooCommerce product search results with the ones the Heurix engine computes. It touches neither your templates, nor your faceted filters, nor your product pages: what changes is which products come out, and in what order.</p>
+      <p>The plugin replaces WooCommerce product search results with the ones the Heurix engine computes. It touches neither your templates, nor your faceted filters, nor your product pages: what changes first is which products come out, and in what order. One limit when a filter is active: it does exclude the products outside it, but the result count and the number of pages are Heurix's. A filtered page can therefore show fewer products than its header announces.</p>
       <p><strong>Installing it.</strong> In the WordPress admin, Plugins &gt; Add New Plugin, search for “Heurix Search”: <em>Install Now</em>, then <em>Activate</em>. The public listing is <a href="https://wordpress.org/plugins/heurix-search-for-woocommerce/" target="_blank" rel="noopener">wordpress.org/plugins/heurix-search-for-woocommerce</a>, version 0.2.1. The plugin is free and none of its features is held back for a paid plan: what you pay for is the service, and <a href="../pricing.html">pricing</a> says so.</p>
       <p><strong>What you need.</strong> Two things, on the WooCommerce &gt; Heurix Search screen: an API key and the name of your catalog. You test the connection, you run a full indexing, you search. After that, every product you save re-syncs on its own. <a href="../woocommerce.html">The WooCommerce page</a> covers the rest.</p>
       <p><strong>What it does not do, in 0.2.1.</strong> It does not index variations separately: the parent product goes into the index, not each colour or each size. If your catalog discriminates by variation, search will not go down to that level.</p>
@@ -229,6 +230,7 @@
       <h2>The measurements</h2>
       <p>The versions this plugin supports were measured, not declared. On WooCommerce 6.0 and older, the second page of results comes back empty — we know because we ran it, fifteen versions one at a time. The protocol is public: <a href="https://github.com/flahaut-alexis/heurix-site/tree/main/docs/mesures/woocommerce-bornes-2026-09" target="_blank" rel="noopener">docs/mesures/woocommerce-bornes-2026-09</a>.</p>
       <p>One number from this shop is not published, and it is a spectacular one: “ecrou” returns 20 products there, “écrou” returns 0. That is the bench's SQLite drop-in, not WooCommerce — a MySQL database would not behave that way. Everything counted above, on the other hand, depends on neither the database nor the catalog.</p>
+      <p><em>Corrected on December 11, 2026. The “Installing the plugin” section presented which products come out, and in what order, as the only thing the plugin changes. That had not been measured, and it was false. Measured on December 11, 2026 on a 47-product bench shop, with a price filter: the filter does exclude the products outside it, but the page announces 47 results and shows 27, and its page 2 reads “Showing 17–32 of 47 results” above four products. Without the plugin, the count, the products shown and the pagination stay in agreement. The section now states this limit, for any filter, although only the price filter was measured.</em></p>
     </div>
 
     <div class="post-footer-cta">
