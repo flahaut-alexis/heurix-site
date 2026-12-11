@@ -214,11 +214,18 @@ export default {
   fetch("https://votre-worker.workers.dev/search?q=" + encodeURIComponent(params.get("q") || ""))
     .then(r =&gt; r.json())
     .then(data =&gt; {
-      document.getElementById("heurix-results").innerHTML = data.hits.map(h =&gt;
-        `&lt;a href="/products/${h.product.handle}" class="heurix-hit"&gt;
-           &lt;span&gt;${h.product.name}&lt;/span&gt;&lt;span&gt;${h.product.price} €&lt;/span&gt;
-         &lt;/a&gt;`
-      ).join("");
+      // textContent, jamais innerHTML : nom et prix viennent du catalogue.
+      document.getElementById("heurix-results").replaceChildren(...data.hits.map(h =&gt; {
+        const lien = document.createElement("a");
+        lien.href = "/products/" + encodeURIComponent(h.product.handle);
+        lien.className = "heurix-hit";
+        const nom = document.createElement("span");
+        nom.textContent = h.product.name;
+        const prix = document.createElement("span");
+        prix.textContent = h.product.price + " €";
+        lien.append(nom, prix);
+        return lien;
+      }));
     });
 &lt;/script&gt;</code></pre>
 

@@ -218,11 +218,18 @@ export default {
   fetch("https://votre-worker.workers.dev/search?q=" + encodeURIComponent(params.get("q") || ""))
     .then(r =&gt; r.json())
     .then(data =&gt; {
-      document.getElementById("heurix-results").innerHTML = data.hits.map(h =&gt;
-        `&lt;a href="/products/${h.product.handle}" class="heurix-hit"&gt;
-           &lt;span&gt;${h.product.name}&lt;/span&gt;&lt;span&gt;${h.product.price} €&lt;/span&gt;
-         &lt;/a&gt;`
-      ).join("");
+      // textContent, never innerHTML: name and price come from the catalog.
+      document.getElementById("heurix-results").replaceChildren(...data.hits.map(h =&gt; {
+        const link = document.createElement("a");
+        link.href = "/products/" + encodeURIComponent(h.product.handle);
+        link.className = "heurix-hit";
+        const name = document.createElement("span");
+        name.textContent = h.product.name;
+        const price = document.createElement("span");
+        price.textContent = h.product.price + " €";
+        link.append(name, price);
+        return link;
+      }));
     });
 &lt;/script&gt;</code></pre>
 
