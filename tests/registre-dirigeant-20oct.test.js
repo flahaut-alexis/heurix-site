@@ -138,6 +138,24 @@ function corpsEditorial(src) {
   return src.slice(i, j);
 }
 
+/** Le corps editorial SANS ses notes de revision, pour le seul compte de mots.
+ *
+ * Une note de revision est reperee par sa STRUCTURE, pas par son texte : un
+ * paragraphe tout entier en italique (`<p><em>...</em></p>`) place EN FIN de
+ * corps, juste avant la fermeture de `post-body`. C'est l'element de la note
+ * que lit schema-article.test.js, et la place de toutes les notes du site :
+ * le 11 decembre 2026, les 17 paragraphes `<p><em>...</em></p>` de blog/ et
+ * en/blog/ sont tous en fin de corps. Un paragraphe en italique AU MILIEU du
+ * texte reste compte : c'est de l'argument, quelle que soit sa typographie.
+ *
+ * Les autres temoins de ce fichier continuent de lire la note : un terme
+ * refuse n'y est pas plus admis qu'ailleurs.
+ */
+function sansNotesDeRevision(corps) {
+  return corps.replace(
+    /(?:\s*<p><em>(?:(?!<\/p>)[\s\S])*<\/em><\/p>)+(\s*<\/div>\s*)$/, "$1");
+}
+
 /** Le texte lu par un humain : balises retirees, entites decodees. */
 function texte(html) {
   return html
@@ -291,15 +309,41 @@ describe("témoin de registre — la forme promise", () => {
     // Il reste SERRE : 920 est a cinq mots du francais. Une seconde phrase
     // ajoutee sans y penser rougit ici, ce qui est exactement le service
     // demande a ce plafond.
+    //
+    // LES NOTES DE REVISION NE COMPTENT PAS (11 decembre 2026), PARCE QU'ELLES
+    // NE SONT PAS L'ARGUMENT : c'est de l'appareil, comme une date ou une
+    // signature, et le plafond mesure ce qu'un dirigeant doit lire pour avoir
+    // le propos. LE PLAFOND NE SE RELEVE PAS POUR EN FAIRE ENTRER UNE. La note
+    // du 11 decembre sur « pas-besoin-de-refaire-votre-site » porte 114 mots en
+    // francais et aurait mis l'article a 1012 : c'est le compte qui a ete
+    // corrige, pas le nombre. Les notes sont reconnues par leur structure, voir
+    // sansNotesDeRevision(). Corps seul ce jour-la : 898 en francais, 886 en
+    // anglais, note comprise 1012 et 997.
     const comptes = {};
     for (const p of LOT) {
-      const txt = texte(corpsEditorial(lire(p)));
+      const txt = texte(sansNotesDeRevision(corpsEditorial(lire(p))));
       comptes[p] = txt.split(/\s+/).filter(Boolean).length;
     }
     for (const [p, n] of Object.entries(comptes)) {
       expect(n, `${p} : ${n} mots`).toBeGreaterThanOrEqual(700);
       expect(n, `${p} : ${n} mots`).toBeLessThanOrEqual(920);
     }
+  });
+
+  // TEMOIN de sansNotesDeRevision : sans lui, une exclusion qui avalerait
+  // tout le corps, ou qui laisserait passer un italique au milieu, rendrait le
+  // compte ci-dessus vert pour une mauvaise raison.
+  it("seule la note de fin sort du compte, pas un italique au milieu", () => {
+    const corps = (milieu, fin) =>
+      `<h1>T</h1><div class="post-body"><p>un deux trois</p>${milieu}` +
+      `<p>quatre cinq</p>${fin}\n    </div>\n\n    `;
+    const n = (c) => texte(sansNotesDeRevision(c)).split(/\s+/).filter(Boolean).length;
+    const note = "<p><em>Corrigé le 11 décembre 2026. six sept huit.</em></p>";
+    expect(n(corps("", ""))).toBe(6);
+    expect(n(corps("", note))).toBe(6);
+    expect(n(corps("", note + "\n      " + note))).toBe(6);
+    expect(n(corps(note, ""))).toBe(6 + 8);
+    expect(n(corps("<p><em>dix</em> onze</p>", note))).toBe(6 + 2);
   });
 
   it("chaque section du corps répond par un h2, et il y en a six", () => {

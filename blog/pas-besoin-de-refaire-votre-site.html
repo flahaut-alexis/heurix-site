@@ -44,6 +44,7 @@
   "headline": "Non, vous n’avez pas besoin de refaire votre site",
   "description": "L’installation dans une boutique PrestaShop, WooCommerce ou Shopify : aucun gabarit réécrit, aucune table créée, relevé dans le code le 21 octobre 2026.",
   "datePublished": "2026-10-21T19:45:00+02:00",
+  "dateModified": "2026-12-11T20:19:00+01:00",
   "inLanguage": "fr",
   "mainEntityOfPage": "https://heurix.fr/blog/pas-besoin-de-refaire-votre-site.html",
   "author": {
@@ -189,7 +190,7 @@
         <tr><td><a href="../woocommerce.html">WooCommerce</a></td><td>une extension, depuis votre back-office</td><td>l’extension, par paquets de cent produits</td></tr>
         <tr><td><a href="../shopify.html">Shopify</a></td><td>une application, puis un bloc que vous placez dans votre thème</td><td>l’application, toute seule</td></tr>
       </table></div>
-      <p>Côté PrestaShop, la boutique demande au moteur une liste d’identifiants et reconstruit elle-même ses filtres, sa pagination et ses tris : rien de ce que le visiteur voit n’est produit par nous. Côté WooCommerce, la requête finale envoyée à votre base est identique au caractère près à celle d’avant, mesuré sur la même page et la même adresse ; dans cette requête, seul l’ordre des produits change.</p>
+      <p>Côté PrestaShop, la boutique demande au moteur une liste d’identifiants et un total, puis affiche ces produits avec ses propres vignettes ; la pagination et le nombre de résultats annoncé se calculent sur le total que rend le moteur, et le module ne propose ni tri ni facette. Côté WooCommerce, la requête finale envoyée à votre base est identique au caractère près à celle d’avant, mesuré sur la même page et la même adresse ; dans cette requête, seul l’ordre des produits change.</p>
 
       <h2>Ce que votre thème doit porter</h2>
       <p>Sur PrestaShop et sur WooCommerce : <strong>rien</strong>. Votre thème garde ses vignettes, ses polices et ses filtres, et il n’a pas à savoir que le moteur a changé.</p>
@@ -214,6 +215,7 @@
       <h2>Ce que nous n’avons pas mesuré</h2>
       <p><strong>Le temps que ça vous prend.</strong> Personne ne l’a chronométré chez un marchand, nous n’avons donc pas de chiffre à donner, et nous n’en inventerons pas.</p>
       <p>Ce qui est vérifié, en revanche, c’est que le module tourne là où vous êtes : le 20 septembre 2026, il a été rejoué sur cinq installations PrestaShop différentes, de la 8.0 à la 9.1, avec 121 contrôles au vert sur chacune. Cela ne dit rien de votre boutique en particulier, et c’est pour ça que l’essai est gratuit.</p>
+      <p><em>Corrigé le 11 décembre 2026. La première section disait que, sur PrestaShop, la boutique reconstruit elle-même ses filtres, sa pagination et ses tris, et que rien de ce que le visiteur voit n’est produit par nous. Le code du module (version 0.3.7) et celui de PrestaShop 9.1.5, relus le 11 décembre, disent autre chose : le module rend à PrestaShop un total en plus des identifiants, la pagination et le nombre de résultats annoncé se calculent sur ce total, et le module ne propose ni tri ni facette. La phrase résumait mal la relecture du 21 octobre, qui notait déjà l’absence de facette et de tri. C’est une lecture de code, pas une mesure.</em></p>
 
     </div>
 

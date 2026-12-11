@@ -44,6 +44,7 @@
   "headline": "No, you do not need to rebuild your site",
   "description": "What installing actually changes in a PrestaShop, WooCommerce or Shopify shop: no template rewritten, no table created, read in the code on 21 October 2026.",
   "datePublished": "2026-10-21T19:45:00+02:00",
+  "dateModified": "2026-12-11T20:19:00+01:00",
   "inLanguage": "en",
   "mainEntityOfPage": "https://heurix.fr/en/blog/pas-besoin-de-refaire-votre-site.html",
   "author": {
@@ -189,7 +190,7 @@
         <tr><td><a href="../woocommerce.html">WooCommerce</a></td><td>a plugin, installed from your back office</td><td>the plugin, in batches of a hundred products</td></tr>
         <tr><td><a href="../shopify.html">Shopify</a></td><td>an app, then a block you place in your theme</td><td>the app, on its own</td></tr>
       </table></div>
-      <p>On PrestaShop the shop asks the engine for a list of identifiers and rebuilds its own product cards, filters, pagination and sort options: nothing the visitor sees is produced by us. On WooCommerce the final request sent to your database is identical, character for character, to the one before — measured on the same page and the same address. Within that request, only the order of the products changes.</p>
+      <p>On PrestaShop the shop asks the engine for a list of identifiers and a total, then shows those products with its own cards; the pagination and the announced result count are computed from the total the engine returns, and the module offers no sort options and no facets. On WooCommerce the final request sent to your database is identical, character for character, to the one before — measured on the same page and the same address. Within that request, only the order of the products changes.</p>
 
       <h2>What your theme has to carry</h2>
       <p>On PrestaShop and on WooCommerce: <strong>nothing</strong>. Your theme keeps its cards, its fonts and its filters, and it never has to know the engine changed.</p>
@@ -214,6 +215,7 @@
       <h2>What we have not measured</h2>
       <p><strong>How long it takes you.</strong> Nobody has timed it at a merchant’s, so we have no figure to give and we will not invent one.</p>
       <p>What is checked, on the other hand, is that the module runs where you are: on 20 September 2026 it was replayed on five different PrestaShop installations, from 8.0 to 9.1, with 121 checks green on each. That says nothing about your shop in particular, and that is why the trial is free.</p>
+      <p><em>Corrected on December 11, 2026. The first section said that on PrestaShop the shop rebuilds its own filters, pagination and sort options, and that nothing the visitor sees is produced by us. The code of the module (version 0.3.7) and of PrestaShop 9.1.5, re-read on December 11, says otherwise: the module hands PrestaShop a total along with the identifiers, the pagination and the announced result count are computed from that total, and the module offers no sort options and no facets. The sentence misreported the review of October 21, which already noted that there were no facets and no sort options. This is a reading of the code, not a measurement.</em></p>
 
     </div>
 

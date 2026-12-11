@@ -787,9 +787,9 @@ $collection->getSelect()->order(
       <div class="table-scroll"><table class="docs-params">
         <tr><th>Platform</th><th>Hook point</th><th>Nature</th><th>Order of magnitude</th></tr>
         <tr>
-          <td><strong>PrestaShop</strong> 1.7+</td>
+          <td><strong>PrestaShop</strong> 8 and 9</td>
           <td><code class="docs-inline-code">ProductSearchProviderInterface</code></td>
-          <td><strong>Interface built for this.</strong> The core accepts an array of identifiers and hydrates product pages, facets, pagination, and sorting.</td>
+          <td><strong>Interface built for this.</strong> The core accepts an array of identifiers and a total, and hydrates the product pages. Pagination is computed from that total; facets and sort options only appear if the module supplies them.</td>
           <td>2 to 3 days</td>
         </tr>
         <tr>
@@ -825,6 +825,7 @@ $collection->getSelect()->order(
         <tr><th>Compatibility</th><td>PrestaShop 8.x and 9.x. The 1.7 branch is not supported: the module refuses to install below 8.0.0</td></tr>
         <tr><th>Dependencies</th><td>None — native cURL</td></tr>
         <tr><th>What it replaces</th><td>Search results only. Theme, templates, and filters stay yours</td></tr>
+        <tr><th>Catalog</th><td>The module reads your Heurix catalog and does not feed it: you load it and keep it up to date yourself, through a CSV or XML import from the console or through the API</td></tr>
         <tr><th>Fallback</th><td>PrestaShop's native search if Heurix doesn't respond</td></tr>
       </table></div>
 
