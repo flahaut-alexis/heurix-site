@@ -51,7 +51,13 @@
   // attributs entre guillemets simples) -- fonction dediee plutot que
   // modifier esc() globalement, pour ne rien risquer sur ses autres
   // usages deja en place ailleurs dans ce fichier.
-  function escAttr(s) { return esc(s).replace(/'/g, "&#39;"); }
+  //
+  // LES DEUX GUILLEMETS DEPUIS LE 12 DECEMBRE 2026. Douze attributs entre
+  // guillemets DOUBLES, et l'identifiant produit entre guillemets simples,
+  // passaient par esc(), qui ne neutralise ni l'un ni l'autre : un libelle
+  // de regle, un nom de catalogue ou un identifiant pouvait sortir de son
+  // attribut. Regle : toute donnee dans un attribut passe par escAttr.
+  function escAttr(s) { return esc(s).replace(/'/g, "&#39;").replace(/"/g, "&quot;"); }
 
   // ---------------------------------------------------------------------
   // FERMETURE AU CLIC EXTERIEUR : UN SEUL GESTIONNAIRE (25 aout 2026).
@@ -1023,7 +1029,7 @@
           var p = h.product;
           var prix = p.price != null ? p.price : "";
           return "<button type='button' class='rp-search-result' data-rp-pid='" + escAttr(p.id) +
-            "' data-rp-name='" + escAttr(p.name || "") + "' data-rp-price='" + prix + "'>" +
+            "' data-rp-name='" + escAttr(p.name || "") + "' data-rp-price='" + escAttr(prix) + "'>" +
             produitCell(p.id, p.name, p.price) + "</button>";
         }).join("") + "</div>";
       })
@@ -1291,7 +1297,7 @@
         var toggleRole = t.role === "admin" ? "member" : "admin";
         actions = '<div class="console-team-actions">' +
           '<button type="button" class="console-team-action" data-action="role" data-id="' + t.id + '" data-role="' + toggleRole + '">' + toggleLabel + '</button>' +
-          '<button type="button" class="console-team-action console-team-action-danger" data-action="remove" data-id="' + t.id + '" data-email="' + esc(t.email) + '">' + T("Retirer") + '</button>' +
+          '<button type="button" class="console-team-action console-team-action-danger" data-action="remove" data-id="' + t.id + '" data-email="' + escAttr(t.email) + '">' + T("Retirer") + '</button>' +
           '</div>';
       }
       return "<tr><td>" + esc(t.email) + "</td><td>" + roleLabel + "</td><td>" + L.when(t.created_at) + "</td><td>" + actions + "</td></tr>";
@@ -3599,7 +3605,7 @@
     lignes.push([T("Règle"), texteRegle, "—"]);
 
     var lignesHtml = lignes.map(function (l) {
-      return "<div class='so-card-detail-ligne'><span>" + esc(l[0]) + "</span><span>" + l[1] + "</span><span>" + esc(l[2]) + "</span></div>";
+      return "<div class='so-card-detail-ligne'><span>" + esc(l[0]) + "</span><span>" + esc(l[1]) + "</span><span>" + esc(l[2]) + "</span></div>";
     }).join("");
 
     return "<div class='so-card-detail'>" + lignesHtml +
@@ -3980,7 +3986,7 @@
             pourquoi = "<div class='so-card-why'>" + T("Injecté par une règle") + "</div>";
           }
 
-          var pid = esc(p.id);
+          var pid = escAttr(p.id);
           var ICONE = ICONES_FICHE;
           var actions = "<div class='so-card-actions'>";
           var bloque = soFiltres.length ? " disabled" : "";
@@ -6080,7 +6086,7 @@
 
     grille.innerHTML = hits.map(function (h, i) {
       var p = h.product;
-      var pid = esc(p.id);
+      var pid = escAttr(p.id);
       var regle = h.pinned || h.buried || h.boosted;
       var classes = "so-card" + (regle ? (simule ? " so-card-simulated" : " so-card-ruled") : "");
       // Correctif C4 (audit UX console, 17 aout 2026) : meme cause que
@@ -7307,8 +7313,8 @@
       return '<div class="catalog-rule-row" data-id="' + r.id + '">' +
         '<div><strong>' + esc(r.label) + '</strong><span class="catalog-rule-desc">' + ruleDescription(r) + '</span></div>' +
         '<div style="white-space:nowrap;">' +
-        '<button type="button" class="catalog-rule-remove" data-edit-rule="1" data-id="' + r.id + '" data-rule-type="' + esc(r.rule_type) + '" data-label="' + esc(r.label) + '" data-keywords="' + esc(kw) + '" data-prefix="' + esc(r.prefix || "") + '" aria-label="' + T("Modifier") + '" title="' + T("Modifier") + '" style="margin-right:6px;">&#9998;</button>' +
-        '<button type="button" class="catalog-rule-remove" data-duplicate-rule="1" data-rule-type="' + esc(r.rule_type) + '" data-label="' + esc(r.label) + '" data-keywords="' + esc(kw) + '" data-prefix="' + esc(r.prefix || "") + '" aria-label="' + T("Dupliquer") + '" title="' + T("Dupliquer") + '" style="margin-right:6px;">&#10697;</button>' +
+        '<button type="button" class="catalog-rule-remove" data-edit-rule="1" data-id="' + r.id + '" data-rule-type="' + escAttr(r.rule_type) + '" data-label="' + escAttr(r.label) + '" data-keywords="' + escAttr(kw) + '" data-prefix="' + escAttr(r.prefix || "") + '" aria-label="' + T("Modifier") + '" title="' + T("Modifier") + '" style="margin-right:6px;">&#9998;</button>' +
+        '<button type="button" class="catalog-rule-remove" data-duplicate-rule="1" data-rule-type="' + escAttr(r.rule_type) + '" data-label="' + escAttr(r.label) + '" data-keywords="' + escAttr(kw) + '" data-prefix="' + escAttr(r.prefix || "") + '" aria-label="' + T("Dupliquer") + '" title="' + T("Dupliquer") + '" style="margin-right:6px;">&#10697;</button>' +
         '<button type="button" class="catalog-rule-remove" data-id="' + r.id + '" aria-label="' + T("Retirer cette reconnaissance") + '">&times;</button>' +
         '</div>' +
       '</div>';
@@ -7715,9 +7721,9 @@
 
   function catalogCardHtml(c) {
     var options = AVAILABLE_RULEPACKS.map(function (rp) {
-      return '<option value="' + esc(rp) + '"' + (rp === c.rulepack ? " selected" : "") + '>' + esc(rp) + '</option>';
+      return '<option value="' + escAttr(rp) + '"' + (rp === c.rulepack ? " selected" : "") + '>' + esc(rp) + '</option>';
     }).join("");
-    return '<div class="catalog-card" data-catalog-card="' + esc(c.catalog) + '">' +
+    return '<div class="catalog-card" data-catalog-card="' + escAttr(c.catalog) + '">' +
       '<div class="catalog-card-head"><span class="catalog-card-name">' + esc(c.catalog) + '</span></div>' +
       '<div class="catalog-card-meta">' + T(c.products > 1 ? "{0} produits" : "{0} produit", c.products) + ' · ' +
         T("{0} annotations", c.annotations) + ' · ' + T(c.synonym_groups > 1 ? "{0} groupes de synonymes" : "{0} groupe de synonymes", c.synonym_groups) + '</div>' +
@@ -7844,7 +7850,7 @@
       selecteur.hidden = catalogs.length < 2;
       selecteur.innerHTML = catalogs.map(function (c, i) {
         return '<button type="button" class="catalog-list-pill' + (i === 0 ? ' catalog-list-pill-on' : '') +
-          '" data-catalog-select="' + esc(c.catalog) + '">' + esc(c.catalog) + '</button>';
+          '" data-catalog-select="' + escAttr(c.catalog) + '">' + esc(c.catalog) + '</button>';
       }).join("");
       // afficherCarteCatalogue et l'ecouteur du selecteur vivent desormais
       // au niveau module (C1, second lot) : l'ecouteur est cable une seule

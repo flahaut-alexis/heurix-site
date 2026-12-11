@@ -163,9 +163,38 @@
   function $(id) { return document.getElementById(id); }
   function n(v) { return (v === null || v === undefined) ? "—" : Number(v).toLocaleString("fr-FR"); }
 
+  // CONSTRUIT LE DOM, JAMAIS UNE CHAINE HTML (12 decembre 2026). Les termes
+  // de recherche viennent de visiteurs anonymes (champ de demonstration de
+  // l'accueil et de about.html), les noms de catalogue et de compte viennent
+  // des clients, et cette page porte la cle d'administration. Tout enfant
+  // passe en chaine devient un noeud TEXTE : il n'y a rien a echapper, donc
+  // rien a oublier. Garde : tests/admin-sans-html.test.js.
+  //   attrs   : attributs, ou null
+  //   enfants : noeud, texte, nombre, ou tableau ; null et "" sont ignores
+  function el(balise, attrs) {
+    var e = document.createElement(balise);
+    for (var nom in (attrs || {})) e.setAttribute(nom, attrs[nom]);
+    ajouter(e, Array.prototype.slice.call(arguments, 2));
+    return e;
+  }
+  function ajouter(parent, enfant) {
+    if (Array.isArray(enfant)) {
+      enfant.forEach(function (x) { ajouter(parent, x); });
+    } else if (enfant !== null && enfant !== undefined && enfant !== "") {
+      parent.appendChild(enfant.nodeType ? enfant : document.createTextNode(String(enfant)));
+    }
+  }
+  function br() { return el("br"); }
+  function entetes() {
+    return el("tr", null, Array.prototype.slice.call(arguments).map(function (t) { return el("th", null, t); }));
+  }
+  function mono(contenu) { return el("td", { class: "mono" }, contenu); }
+  function unite(u) { return el("span", { class: "unite" }, u); }
+  function tableau(lignes) { return el("table", null, el("tbody", null, lignes)); }
+
   function jauge(pct) {
     var classe = pct >= 85 ? "jauge jauge-rouge" : (pct >= 60 ? "jauge jauge-ambre" : "jauge");
-    return "<div class='" + classe + "'><i style='width:" + Math.min(100, pct) + "%'></i></div>";
+    return el("div", { class: classe }, el("i", { style: "width:" + Math.min(100, pct) + "%" }));
   }
 
   // Chaque statut porte ce qu'il VEUT DIRE, pas seulement son nom. Un badge
@@ -189,17 +218,15 @@
                   + "À corriger : lui attribuer un plan payant, ou lui poser une date de début." }
   };
 
-  function jour(iso) {
-    if (!iso) return "<span class='vide'>—</span>";
-    var d = new Date(iso);
-    return isNaN(d) ? "<span class='vide'>—</span>"
-                    : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
+  function vide(titre) {
+    return el("span", titre ? { class: "vide", title: titre } : { class: "vide" }, "—");
   }
 
-  function echapper(v) {
-    return String(v === null || v === undefined ? "" : v)
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+  function jour(iso) {
+    if (!iso) return vide();
+    var d = new Date(iso);
+    return isNaN(d) ? vide()
+                    : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
   }
 
   // TABLEAU, PAS GRAPHIQUE. A quatre comptes un histogramme n'apprend rien,
@@ -208,27 +235,26 @@
   // donnée n'est persistée nulle part. Le graphique viendra quand une courbe
   // signifiera quelque chose.
   function rendreInscrits(c) {
-    if (!c || !(c.elements || []).length) return "";
-    var h = "<div class='carte large'><h2>Inscrits</h2><table>" +
+    if (!c || !(c.elements || []).length) return null;
+    var lignes = [
             // « non collectée » DANS L'EN-TETE, et pas seulement en info-bulle
             // sur les cellules : une colonne entierement vide se lit comme une
             // panne, et personne ne survole une case vide pour verifier. Le
             // dire une fois en haut leve le doute pour toute la colonne.
-            "<tr><th>Créé le</th><th>Compte</th><th>Clé</th><th>Plan</th><th>Statut</th>" +
-            "<th>Fin d'essai</th><th>Périodicité " +
-              "<span class='vide' title=\"La périodicité mensuel/annuel n'est " +
-              "persistée nulle part : elle n'existe que chez Stripe. La colonne " +
-              "attend que le webhook la remplisse.\">(non collectée)</span></th>" +
-            "<th>Ranking</th></tr>";
+            entetes("Créé le", "Compte", "Clé", "Plan", "Statut", "Fin d'essai",
+              ["Périodicité ", el("span", { class: "vide",
+                title: "La périodicité mensuel/annuel n'est persistée nulle part : " +
+                       "elle n'existe que chez Stripe. La colonne attend que le webhook la remplisse." },
+                "(non collectée)")],
+              "Ranking")];
     c.elements.forEach(function (e) {
       var st = STATUTS[e.statut] || { texte: e.statut, classe: "b-defaut" };
-      h += "<tr>" +
-           "<td class='mono'>" + jour(e.created_at) + "</td>" +
-           "<td>" + echapper(e.label || "—") +
-             (e.company_id === null
-                ? " <span class='vide' title='clé non rattachée à une société'>· sans société</span>"
-                : "") +
-           "</td>" +
+      lignes.push(el("tr", null,
+           mono(jour(e.created_at)),
+           el("td", null, e.label || "—",
+             e.company_id === null
+                ? [" ", el("span", { class: "vide", title: "clé non rattachée à une société" }, "· sans société")]
+                : null),
            // La clé sert a retrouver le compte dans error_log, qui la stocke.
            //
            // LE SUFFIXE « (35 car.) » EST RETIRE DE L'AFFICHAGE (25 aout 2026).
@@ -244,112 +270,104 @@
            // changeait, on afficherait les neuf premiers caracteres de ce
            // qu'elle rend, ce qui reste un prefixe utilisable. La valeur
            // complete reste dans le title, rien n'est perdu.
-           "<td class='mono vide' title=\"" + echapper(e.key_prefix || "") + "\">" +
-             echapper((e.key_prefix || "—").slice(0, 9)) + "</td>" +
-           "<td>" + echapper(e.plan) + "</td>" +
-           "<td><span class='badge " + st.classe + "' title=\"" +
-             echapper(st.aide) + "\">" + echapper(st.texte) + "</span></td>" +
-           "<td class='mono'>" + jour(e.trial_ends_at) + "</td>" +
-           "<td class='mono'>" + (e.periodicite
-                ? echapper(e.periodicite)
-                : "<span class='vide' title=\"non persistée : elle n'existe que chez Stripe\">—</span>") + "</td>" +
-           "<td>" + (e.browse_plan && e.browse_plan !== "none"
-                ? echapper(e.browse_plan) : "<span class='vide'>—</span>") + "</td>" +
-           "</tr>";
+           el("td", { class: "mono vide", title: e.key_prefix || "" },
+             (e.key_prefix || "—").slice(0, 9)),
+           el("td", null, e.plan),
+           el("td", null, el("span", { class: "badge " + st.classe, title: st.aide || "" }, st.texte)),
+           mono(jour(e.trial_ends_at)),
+           mono(e.periodicite || vide("non persistée : elle n'existe que chez Stripe")),
+           el("td", null, e.browse_plan && e.browse_plan !== "none" ? e.browse_plan : vide())));
     });
-    h += "</table>";
+    var carte = el("div", { class: "carte large" }, el("h2", null, "Inscrits"), tableau(lignes));
     // Légende conditionnelle : expliquer un état que personne n'a serait du
     // bruit. Elle apparaît quand la ligne existe, et dit QUOI FAIRE.
     var nDefaut = (c.par_statut || {}).essai_sans_echeance || 0;
     if (nDefaut) {
-      h += "<p class='detail'><span class='badge b-defaut'>Essai sans échéance</span> — " +
+      ajouter(carte, el("p", { class: "detail" },
+           el("span", { class: "badge b-defaut" }, "Essai sans échéance"), " — ",
            nDefaut + (nDefaut > 1 ? " clés n'ont" : " clé n'a") +
            " pas de date de début d'essai : " + (nDefaut > 1 ? "elles n'expireront" : "elle n'expirera") +
-           " jamais. Créée par <code>POST /v1/admin/keys</code>, qui ne pose pas de date, " +
-           "ou rétrogradée vers <code>trial</code> par <code>set_plan()</code>, qui n'en pose pas " +
-           "non plus. À corriger : attribuer un plan payant, ou poser une date de début.</p>";
+           " jamais. Créée par ", el("code", null, "POST /v1/admin/keys"), ", qui ne pose pas de date, " +
+           "ou rétrogradée vers ", el("code", null, "trial"), " par ", el("code", null, "set_plan()"),
+           ", qui n'en pose pas non plus. À corriger : attribuer un plan payant, ou poser une date de début."));
     }
     if (c.tronque) {
-      h += "<p class='detail'>" + c.elements.length + " sur " + c.total +
-           " — pagination active.</p>";
+      ajouter(carte, el("p", { class: "detail" },
+           c.elements.length + " sur " + c.total + " — pagination active."));
     }
-    h += "</div>";
-    return h;
+    return carte;
   }
 
   function rendre(d) {
-    var h = "";
+    var blocs = [];
 
     (d.alertes || []).forEach(function (a) {
-      h += "<div class='alerte alerte-" + a.niveau + "'>" + a.message + "</div>";
+      blocs.push(el("div", { class: "alerte alerte-" + a.niveau }, a.message));
     });
     if (!(d.alertes || []).length) {
-      h += "<p class='rien'>Aucune alerte.</p>";
+      blocs.push(el("p", { class: "rien" }, "Aucune alerte."));
     }
 
     // --- comptes et usage
-    h += "<div class='grille'>";
     // Le total compte des COMPTES (societes distinctes + cles orphelines) ;
     // la repartition par plan compte des CLES. On le dit, sinon l'ecran
     // laisse croire que les deux s'additionnent.
-    h += "<div class='carte'><h2>Comptes</h2>" +
-         "<div class='valeur'>" + n(d.comptes.total) + "</div>" +
-         "<div class='detail'>" +
-         (d.comptes.sans_societe
-            ? "dont " + n(d.comptes.sans_societe) + " clé" +
-              (d.comptes.sans_societe > 1 ? "s" : "") + " sans société<br>" : "") +
+    var comptes = el("div", { class: "carte" }, el("h2", null, "Comptes"),
+         el("div", { class: "valeur" }, n(d.comptes.total)),
+         el("div", { class: "detail" },
+         d.comptes.sans_societe
+            ? ["dont " + n(d.comptes.sans_societe) + " clé" +
+               (d.comptes.sans_societe > 1 ? "s" : "") + " sans société", br()] : null,
          // « 4 sur 4 » et non « 4 » : un decompte d'activation sans son
          // denominateur ne dit rien. 4/4, tout le monde s'est servi du
          // produit ; 2/4, la moitie des inscrits n'a jamais rien indexe --
          // deux situations opposees derriere le meme chiffre.
-         n(d.comptes.ayant_indexe) + " sur " + n(d.comptes.total) +
-         " ont indexé un catalogue<br>" +
+         n(d.comptes.ayant_indexe) + " sur " + n(d.comptes.total) + " ont indexé un catalogue", br(),
          n(d.comptes.cles_serveur) + " clés serveur — " +
          Object.keys(d.comptes.par_plan).map(function (p) {
            return p + " : " + d.comptes.par_plan[p];
-         }).join(" · ") +
-         (d.comptes.avec_ranking ? "<br>" + d.comptes.avec_ranking + " avec Ranking" : "") +
-         "</div></div>";
+         }).join(" · "),
+         d.comptes.avec_ranking ? [br(), d.comptes.avec_ranking + " avec Ranking"] : null));
 
-    h += "<div class='carte'><h2>Recherches ce mois</h2>" +
-         "<div class='valeur'>" + n(d.usage.recherches) + "</div>" +
-         "<div class='detail'>Ranking : " + n(d.usage.ranking) + "<br>" +
-         "Erreurs 24 h : " + n(d.usage.erreurs_24h) + "</div></div>";
+    var recherches = el("div", { class: "carte" }, el("h2", null, "Recherches ce mois"),
+         el("div", { class: "valeur" }, n(d.usage.recherches)),
+         el("div", { class: "detail" }, "Ranking : " + n(d.usage.ranking), br(),
+         "Erreurs 24 h : " + n(d.usage.erreurs_24h)));
 
-    h += "<div class='carte'><h2>Catalogues</h2>" +
-         "<div class='valeur'>" + n(d.catalogues.total) + "</div>" +
-         "<div class='detail'>" + n(d.catalogues.produits) + " produits au total</div></div>";
-    h += "</div>";
+    var catalogues = el("div", { class: "carte" }, el("h2", null, "Catalogues"),
+         el("div", { class: "valeur" }, n(d.catalogues.total)),
+         el("div", { class: "detail" }, n(d.catalogues.produits) + " produits au total"));
+    blocs.push(el("div", { class: "grille" }, comptes, recherches, catalogues));
 
     // Le detail de la tuile « Comptes », juste sous elle : un tableau qui
     // explique un chiffre doit se lire a cote du chiffre, pas trois ecrans
     // plus bas. Les inscrits viennent d'un SECOND appel -- s'il manque, le
     // reste de la supervision s'affiche quand meme.
-    h += rendreInscrits(dernierInscrits);
+    blocs.push(rendreInscrits(dernierInscrits));
 
     // --- les deux jauges qui décident du palier
-    h += "<div class='grille'>";
     var deb = d.debit;
-    h += "<div class='carte'><h2>Débit — pointe sur 7 jours</h2>" +
-         "<div class='valeur'>" + deb.pointe_7j_req_s + " <span class='unite'>req/s</span></div>" +
-         jauge(deb.charge_pct) +
-         "<div class='detail'>Plafond mesuré : " + deb.plafond_mesure_req_s + " req/s en mono-processus.<br>" +
-         "Alerte à " + deb.seuil_alerte_req_s + " req/s — au-delà, préparez le multi-processus.<br>" +
-         "Actuel : " + deb.actuel_req_s + " req/s</div></div>";
+    var debit = el("div", { class: "carte" }, el("h2", null, "Débit — pointe sur 7 jours"),
+         el("div", { class: "valeur" }, deb.pointe_7j_req_s, " ", unite("req/s")),
+         jauge(deb.charge_pct),
+         el("div", { class: "detail" },
+         "Plafond mesuré : " + deb.plafond_mesure_req_s + " req/s en mono-processus.", br(),
+         "Alerte à " + deb.seuil_alerte_req_s + " req/s — au-delà, préparez le multi-processus.", br(),
+         "Actuel : " + deb.actuel_req_s + " req/s"));
 
     var s = d.serveur;
-    h += "<div class='carte'><h2>Capacité catalogue</h2>" +
-         "<div class='valeur'>" + (s.occupation_pct === null ? "—" : s.occupation_pct + " <span class='unite'>%</span>") + "</div>" +
-         (s.occupation_pct === null ? "" : jauge(s.occupation_pct)) +
-         "<div class='detail'>" + n(d.catalogues.produits) + " produits sur " +
-         n(s.capacite_produits_estimee) + " estimés<br>" +
-         "Base : 2,45 Ko par produit, 50 % de marge conservée</div></div>";
+    var capacite = el("div", { class: "carte" }, el("h2", null, "Capacité catalogue"),
+         el("div", { class: "valeur" }, s.occupation_pct === null ? "—" : [s.occupation_pct, " ", unite("%")]),
+         s.occupation_pct === null ? null : jauge(s.occupation_pct),
+         el("div", { class: "detail" }, n(d.catalogues.produits) + " produits sur " +
+         n(s.capacite_produits_estimee) + " estimés", br(),
+         "Base : 2,45 Ko par produit, 50 % de marge conservée"));
 
-    h += "<div class='carte'><h2>Serveur</h2>" +
-         "<div class='valeur'>" + (s.memoire_service_mo === null ? "—" : s.memoire_service_mo + " <span class='unite'>Mo</span>") + "</div>" +
-         "<div class='detail'>Mémoire totale : " + n(s.memoire_totale_mo) + " Mo<br>" +
-         "Disque libre : " + s.disque_libre_pct + " % (" + s.disque_libre_go + " Go)</div></div>";
-    h += "</div>";
+    var serveur = el("div", { class: "carte" }, el("h2", null, "Serveur"),
+         el("div", { class: "valeur" }, s.memoire_service_mo === null ? "—" : [s.memoire_service_mo, " ", unite("Mo")]),
+         el("div", { class: "detail" }, "Mémoire totale : " + n(s.memoire_totale_mo) + " Mo", br(),
+         "Disque libre : " + s.disque_libre_pct + " % (" + s.disque_libre_go + " Go)"));
+    blocs.push(el("div", { class: "grille" }, debit, capacite, serveur));
 
     // --- VEILLE D'ACQUISITION.
     //
@@ -361,36 +379,32 @@
     // secteurs qui manquent, et c'est l'information la plus actionnable.
     var acq = d.acquisition || {};
     if ((acq.sans_resultat_30j || []).length) {
-      h += "<div class='carte'><h2>Ce que les visiteurs ne trouvent pas — 30 jours</h2>" +
-           "<p class='detail' style='margin:0 0 10px;'>Chaque terme nomme un secteur " +
-           "ou un vocabulaire qui vous manque.</p><table>" +
-           "<tr><th>Recherche</th><th>Fois</th></tr>";
-      acq.sans_resultat_30j.forEach(function (t) {
-        h += "<tr><td>" + t.terme + "</td><td class='mono'>" + t.n + "</td></tr>";
-      });
-      h += "</table></div>";
+      blocs.push(el("div", { class: "carte" },
+           el("h2", null, "Ce que les visiteurs ne trouvent pas — 30 jours"),
+           el("p", { class: "detail", style: "margin:0 0 10px;" },
+             "Chaque terme nomme un secteur ou un vocabulaire qui vous manque."),
+           tableau([entetes("Recherche", "Fois")].concat(acq.sans_resultat_30j.map(function (t) {
+             return el("tr", null, el("td", null, t.terme), mono(t.n));
+           })))));
     }
     if ((acq.termes_30j || []).length) {
-      h += "<div class='carte'><h2>Recherches sur la vitrine — 30 jours</h2><table>" +
-           "<tr><th>Recherche</th><th>Fois</th><th>Résultats</th></tr>";
-      acq.termes_30j.forEach(function (t) {
-        h += "<tr><td>" + t.terme + "</td><td class='mono'>" + t.n +
-             "</td><td class='mono'>" + n(t.resultats) + "</td></tr>";
-      });
-      h += "</table></div>";
+      blocs.push(el("div", { class: "carte" },
+           el("h2", null, "Recherches sur la vitrine — 30 jours"),
+           tableau([entetes("Recherche", "Fois", "Résultats")].concat(acq.termes_30j.map(function (t) {
+             return el("tr", null, el("td", null, t.terme), mono(t.n), mono(n(t.resultats)));
+           })))));
     }
 
     // --- les plus gros catalogues
     if ((d.catalogues.plus_gros || []).length) {
-      h += "<div class='carte'><h2>Plus gros catalogues</h2><table>" +
-           "<tr><th>Catalogue</th><th>Produits</th></tr>";
-      d.catalogues.plus_gros.forEach(function (c) {
-        h += "<tr><td>" + c.nom + "</td><td class='mono'>" + n(c.produits) + "</td></tr>";
-      });
-      h += "</table></div>";
+      blocs.push(el("div", { class: "carte" }, el("h2", null, "Plus gros catalogues"),
+           tableau([entetes("Catalogue", "Produits")].concat(d.catalogues.plus_gros.map(function (c) {
+             return el("tr", null, el("td", null, c.nom), mono(n(c.produits)));
+           })))));
     }
 
-    $("tableau").innerHTML = h;
+    $("tableau").textContent = "";
+    ajouter($("tableau"), blocs);
     $("tableau").hidden = false;
     $("maj").textContent = "Relevé du " + new Date().toLocaleString("fr-FR");
     $("maj").hidden = false;

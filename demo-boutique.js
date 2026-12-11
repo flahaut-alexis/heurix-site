@@ -138,8 +138,8 @@
     var etatStock = stock === 0
       ? "<span class='rupture'>" + T.rupture(5) + "</span>"
       : (stock < 20
-        ? "<span class='stock-faible'>" + T.stockFaible(stock) + "</span>"
-        : "<span class='en-stock'>" + T.enStock(stock) + "</span>");
+        ? "<span class='stock-faible'>" + T.stockFaible(esc(stock)) + "</span>"
+        : "<span class='en-stock'>" + T.enStock(esc(stock)) + "</span>");
 
     // `price` peut manquer depuis le chantier « un prix par cle publique »
     // (29 aout) : une cle reglee price_visible:false recoit des produits
